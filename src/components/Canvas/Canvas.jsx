@@ -391,15 +391,48 @@ const Canvas = ({
       ctx.fillRect(data.x, data.y, data.width, data.height);
       ctx.restore();
     } else if (data.type === "text") {
-      ctx.save();
-      ctx.globalAlpha = 0.35;
+      if (data.mode === "create") {
+        ctx.save();
+        ctx.globalAlpha = 0.35;
+        ctx.font = `${data.fontSize}px sans-serif`;
+        ctx.fillStyle = "black";
+        ctx.textBaseline = "top";
 
-      ctx.font = `${data.fontSize}px sans-serif`;
-      ctx.fillStyle = "black";
-      ctx.textBaseline = "top";
+        ctx.fillText(data.text, data.x, data.y);
+        ctx.restore();
+      } else if (data.mode === "edit") {
+        ctx.save();
+        ctx.globalAlpha = 0.75;
+        ctx.font = `${data.fontSize}px sans-serif`;
+        ctx.fillStyle = "black";
+        ctx.textBaseline = "top";
 
-      ctx.fillText(data.text, data.x, data.y);
-      ctx.restore();
+        const padding = 4;
+        const lineHeight = data.fontSize + 5;
+        const lines = (data.text || "").split("\n");
+
+        const width = Math.max(
+          100,
+          ...lines.map((line) => ctx.measureText(line || " ").width),
+        );
+
+        const height = lines.length * lineHeight;
+
+        ctx.strokeStyle = "#0AC4E0";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(
+          data.x - padding,
+          data.y - padding,
+          width + padding * 2,
+          height + padding * 2,
+        );
+
+        lines.forEach((line, index) => {
+          ctx.fillText(line, data.x, data.y + index * lineHeight);
+        });
+
+        ctx.restore();
+      }
     }
   };
 
@@ -442,6 +475,7 @@ const Canvas = ({
       case "text":
         return {
           type: "text",
+          mode: "create",
           x,
           y,
           text: "Add text",
@@ -609,7 +643,6 @@ const Canvas = ({
   //===============================Mouse Down===============================\\
 
   const handleMouseDown = (e) => {
-    
     // isDrawingRef.current = true;
     const ctx = ctxRef.current;
     const canvas = canvasRef.current;
@@ -638,14 +671,16 @@ const Canvas = ({
     if (activeTool === "text") {
       let snappedX = snapToGrid(x);
       let snappedY = snapToGrid(y);
-
-      setTextEditor({
+      let textEditorData = {
+        type: "text",
+        elementId: crypto.randomUUID(),
         mode: "create",
         x: snappedX,
         y: snappedY,
-        value: "",
+        text: "",
         fontSize: 45,
-      });
+      };
+      setTextEditor(textEditorData);
       // let newText = addText(snappedX, snappedY);
 
       selectedElementRef.current = null;
@@ -654,6 +689,7 @@ const Canvas = ({
       isResizingRef.current = false;
       if (isRoom) {
         clearLivePreview();
+        sendLivePreview(textEditorData);
       }
       setPreviewShape(null);
       setActiveTool("select");
@@ -943,7 +979,7 @@ const Canvas = ({
 
   const handleTextEditor = () => {
     if (!textEditor) return;
-    const value = textEditor.value.trim();
+    const value = textEditor.text.trim();
     const canvas = canvasRef.current;
     const ctx = ctxRef.current;
     if (textEditor.mode === "create") {
@@ -982,6 +1018,10 @@ const Canvas = ({
       }
     }
 
+    if (isRoom) {
+      clearLivePreview();
+    }
+
     setTextEditor(null);
   };
 
@@ -990,14 +1030,21 @@ const Canvas = ({
 
     if (!clickedElement || clickedElement.type !== "text") return;
 
-    setTextEditor({
+    const editor = {
+      type: "text",
       mode: "edit",
       elementId: clickedElement.id,
       x: clickedElement.x,
       y: clickedElement.y,
-      value: clickedElement.text,
+      text: clickedElement.text,
       fontSize: clickedElement.fontSize,
-    });
+    };
+
+    setTextEditor(editor);
+
+    if (isRoom) {
+      sendLivePreview(editor);
+    }
   };
 
   // const textEditorRef = useRef(null);
@@ -1011,50 +1058,61 @@ const Canvas = ({
   // }, [textEditor?.mode, textEditor?.elementId]); // refocus when opening, not on every keystroke
 
   const fontSize = textEditor?.fontSize ?? 45;
-const lineHeight = fontSize + 5;
-const padding = 4;
+  const lineHeight = fontSize + 5;
+  const padding = 4;
 
-const MIN_WIDTH = 100;   // floor so an empty editor is still visible/clickable
-const MIN_HEIGHT = lineHeight;
+  const MIN_WIDTH = 100; // floor so an empty editor is still visible/clickable
+  const MIN_HEIGHT = lineHeight;
 
-let editorWidth = MIN_WIDTH;
-let editorHeight = MIN_HEIGHT + padding * 2;
+  let editorWidth = MIN_WIDTH;
+  let editorHeight = MIN_HEIGHT + padding * 2;
 
-if (textEditor && ctxRef.current) {
-  const ctx = ctxRef.current;
-  ctx.font = `${fontSize}px sans-serif`;
-  const lines = (textEditor.value || "").split("\n");
-  const textWidth = Math.max(
-    ...lines.map((line) => ctx.measureText(line).width) // no " " fallback needed now, floor handles it
-  );
-  const textHeight = lines.length * lineHeight;
+  if (textEditor && ctxRef.current) {
+    const ctx = ctxRef.current;
+    ctx.font = `${fontSize}px sans-serif`;
+    const lines = (textEditor.text || "").split("\n");
+    const textWidth = Math.max(
+      ...lines.map((line) => ctx.measureText(line).width), // no " " fallback needed now, floor handles it
+    );
+    const textHeight = lines.length * lineHeight;
 
-  editorWidth = Math.max(MIN_WIDTH, textWidth) + padding * 2;
-  editorHeight = Math.max(MIN_HEIGHT, textHeight) + padding * 2;
-}
+    editorWidth = Math.max(MIN_WIDTH, textWidth) + padding * 2;
+    editorHeight = Math.max(MIN_HEIGHT, textHeight) + padding * 2;
+  }
+
+  const handleTextChange = (e) => {
+    let updatedText = { ...textEditor, text: e.target.value };
+    setTextEditor(updatedText);
+
+    if (isRoom) {
+      sendLivePreview(updatedText);
+    }
+
+    // setTextEditor((prev) => ({
+    //   ...prev,
+    //   value: e.target.value,
+    // }));
+  };
 
   return (
     <div>
       {textEditor && (
         <textarea
           className="textEditor"
-          value={textEditor.value}
+          value={textEditor.text}
           rows={1}
-          onChange={(e) => {
-            setTextEditor((prev) => ({
-              ...prev,
-              value: e.target.value,
-            }));
-          }}
+          onChange={handleTextChange}
           style={{
             position: "absolute",
             left: textEditor.x - padding,
             top: textEditor.y - padding,
+            fontFamily: "sans-serif",
+            whiteSpace: "pre",
 
             fontSize: `${fontSize}px`,
             lineHeight: `${lineHeight}px`,
-            height: `${editorHeight*1.2}px`,
-            width: `${editorWidth*1.2}px`,
+            height: `${editorHeight * 1.2}px`,
+            width: `${editorWidth * 1.2}px`,
 
             resize: "none",
             overflow: "hidden",
