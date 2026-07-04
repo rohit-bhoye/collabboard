@@ -29,7 +29,7 @@ const Home = () => {
   };
 
   const addText = (canvas, ctx, x, y, value) => {
-    const fontSize = 45;
+    const fontSize = 30;
     const size = getTextBoxSize(ctx, value, fontSize);
     const data = {
       id: crypto.randomUUID(),

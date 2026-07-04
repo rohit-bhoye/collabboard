@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import "./Canvas.css";
 import { useParams } from "react-router-dom";
-import { remove, set } from "firebase/database";
+import { remove } from "firebase/database";
 import { database } from "../../firebase";
 import { ref } from "firebase/database";
 import {
@@ -44,6 +44,7 @@ const Canvas = ({
   const lastYRef = useRef(null);
   const isDraggingRef = useRef(false);
   const selectedElementIdRef = useRef(null);
+  const hasMovedRef = useRef(false);
 
   const lastLiveTimeRef = useRef(0);
   const latestLiveRef = useRef(null);
@@ -88,7 +89,7 @@ const Canvas = ({
     if (activeTool !== "rect" && activeTool !== "text") {
       setPreviewShape(null);
 
-      if (isRoom) {
+      if (isRoom && !textEditor) {
         clearLivePreview();
       }
     }
@@ -479,9 +480,9 @@ const Canvas = ({
           x,
           y,
           text: "Add text",
-          width: 45,
-          height: 45,
-          fontSize: 45,
+          width: 30,
+          height: 30,
+          fontSize: 30,
         };
 
       default:
@@ -499,7 +500,21 @@ const Canvas = ({
 
     drawGrid(ctx, canvas);
 
+    const editingElementIds = new Set();
+    if (textEditor?.mode === "edit") {
+      editingElementIds.add(textEditor.elementId);
+    }
+    if (isRoom) {
+      Object.entries(livePreviewData).forEach(([id, data]) => {
+        if (id === userId) return;
+        if (data?.mode === "edit" && data.elementId) {
+          editingElementIds.add(data.elementId);
+        }
+      });
+    }
+
     currentCanvas.forEach((element) => {
+      if (editingElementIds.has(element.id)) return;
       drawElement(ctx, element, selectedElementIdRef.current, textEditor);
     });
 
@@ -678,7 +693,7 @@ const Canvas = ({
         x: snappedX,
         y: snappedY,
         text: "",
-        fontSize: 45,
+        fontSize: 30,
       };
       setTextEditor(textEditorData);
       // let newText = addText(snappedX, snappedY);
@@ -713,6 +728,7 @@ const Canvas = ({
       if (handle) {
         activehandleRef.current = handle;
         isResizingRef.current = true;
+        hasMovedRef.current = false;
 
         const { width, height } = getElementSize(ctx, element);
 
@@ -731,6 +747,7 @@ const Canvas = ({
         selectedElementIdRef.current = element.id;
         selectedElementRef.current = element;
         isDraggingRef.current = true;
+        hasMovedRef.current = false;
         selectedElement = true;
         offsetXRef.current = x - element.x;
         offsetYRef.current = y - element.y;
@@ -782,6 +799,7 @@ const Canvas = ({
 
     if (isRoom) {
       if (isResizingRef.current && selectedElementRef.current) {
+        hasMovedRef.current = true;
         const oldRight = selectedElementRef.current.right;
         const oldBottom = selectedElementRef.current.bottom;
         const oldLeft = selectedElementRef.current.left;
@@ -835,6 +853,7 @@ const Canvas = ({
       }
     } else {
       if (isResizingRef.current && selectedElementRef.current) {
+        hasMovedRef.current = true;
         const oldRight = selectedElementRef.current.right;
         const oldBottom = selectedElementRef.current.bottom;
         const oldLeft = selectedElementRef.current.left;
@@ -886,6 +905,7 @@ const Canvas = ({
 
     if (isRoom) {
       if (isDraggingRef.current && !isResizingRef.current) {
+        hasMovedRef.current = true;
         const rawX = x - offsetXRef.current;
         const rawY = y - offsetYRef.current;
         const snappedX = snapToGrid(rawX);
@@ -900,6 +920,7 @@ const Canvas = ({
       }
     } else {
       if (isDraggingRef.current && !isResizingRef.current) {
+        hasMovedRef.current = true;
         setCurrentCanvas((prev) =>
           prev.map((element) => {
             if (element.id === selectedElementIdRef.current) {
@@ -929,7 +950,10 @@ const Canvas = ({
 
   const handleMouseUp = () => {
     // isDrawingRef.current = false;
-    if (isResizingRef.current || isDraggingRef.current) {
+    if (
+      (isResizingRef.current || isDraggingRef.current) &&
+      hasMovedRef.current
+    ) {
       const newCanvasData = [
         ...canvasData.slice(0, currentIndex + 1),
         currentCanvas.map((element) => ({ ...element })),
@@ -954,6 +978,7 @@ const Canvas = ({
 
     isResizingRef.current = false;
     isDraggingRef.current = false;
+    hasMovedRef.current = false;
 
     const ctx = ctxRef.current;
     ctx.closePath();
@@ -982,6 +1007,8 @@ const Canvas = ({
     const value = textEditor.text.trim();
     const canvas = canvasRef.current;
     const ctx = ctxRef.current;
+    const MAX_HISTORY = 20;
+
     if (textEditor.mode === "create") {
       if (value) {
         let newText = addText(canvas, ctx, textEditor.x, textEditor.y, value);
@@ -989,32 +1016,44 @@ const Canvas = ({
       }
     }
     if (textEditor.mode === "edit") {
+      let updatedCanvas;
       if (value) {
-        setCurrentCanvas((prev) => {
-          return prev.map((element) => {
-            if (element.id === textEditor.elementId) {
-              const size = getTextBoxSize(ctx, value, element.fontSize);
-              const updatedElement = {
-                ...element,
-                text: value,
-                width: size.width,
-                height: size.height,
-              };
+        updatedCanvas = currentCanvas.map((element) => {
+          if (element.id === textEditor.elementId) {
+            const size = getTextBoxSize(ctx, value, element.fontSize);
+            const updatedElement = {
+              ...element,
+              text: value,
+              width: size.width,
+              height: size.height,
+            };
 
-              selectedElementRef.current = updatedElement;
-              return updatedElement;
-            }
+            selectedElementRef.current = updatedElement;
+            return updatedElement;
+          }
 
-            return element;
-          });
+          return element;
         });
       } else {
-        setCurrentCanvas((prev) =>
-          prev.filter((element) => element.id !== textEditor.elementId),
+        updatedCanvas = currentCanvas.filter(
+          (element) => element.id !== textEditor.elementId,
         );
-
         selectedElementIdRef.current = null;
         selectedElementRef.current = null;
+      }
+
+      const original = currentCanvas.find((e) => e.id === textEditor.elementId);
+      const unchanged = value && original?.text === value;
+
+      if (!unchanged) {
+        setCurrentCanvas(updatedCanvas);
+        const newCanvasData = [
+          ...canvasData.slice(0, currentIndex + 1),
+          updatedCanvas.map((element) => ({ ...element })),
+        ];
+        if (newCanvasData.length > MAX_HISTORY) newCanvasData.shift();
+        setCanvasData(newCanvasData);
+        setCurrentIndex(newCanvasData.length - 1);
       }
     }
 
@@ -1024,6 +1063,8 @@ const Canvas = ({
 
     setTextEditor(null);
   };
+
+  //====================== double-click===================
 
   const handleDoubleClick = (e) => {
     const clickedElement = selectedElementRef.current;
@@ -1047,17 +1088,20 @@ const Canvas = ({
     }
   };
 
-  // const textEditorRef = useRef(null);
+  const textEditorRef = useRef(null);
 
-  // useEffect(() => {
-  //   if (textEditor && textEditorRef.current) {
-  //     const el = textEditorRef.current;
-  //     el.focus();
-  //     el.setSelectionRange(el.value.length, el.value.length);
-  //   }
-  // }, [textEditor?.mode, textEditor?.elementId]); // refocus when opening, not on every keystroke
+  useEffect(() => {
+    if (textEditor && textEditorRef.current) {
+      const el = textEditorRef.current;
+      const raf = requestAnimationFrame(() => {
+        el.focus();
+        el.setSelectionRange(el.value.length, el.value.length);
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+  }, [textEditor?.mode, textEditor?.elementId]); // refocus when opening, not on every keystroke
 
-  const fontSize = textEditor?.fontSize ?? 45;
+  const fontSize = textEditor?.fontSize ?? 30;
   const lineHeight = fontSize + 5;
   const padding = 4;
 
@@ -1085,19 +1129,19 @@ const Canvas = ({
     setTextEditor(updatedText);
 
     if (isRoom) {
-      sendLivePreview(updatedText);
+      const now = performance.now();
+      if (now - lastPreviewSentRef.current >= LIVE_INTERVAL) {
+        sendLivePreview(updatedText);
+        lastPreviewSentRef.current = now;
+      }
     }
-
-    // setTextEditor((prev) => ({
-    //   ...prev,
-    //   value: e.target.value,
-    // }));
   };
 
   return (
     <div>
       {textEditor && (
         <textarea
+          ref={textEditorRef}
           className="textEditor"
           value={textEditor.text}
           rows={1}
