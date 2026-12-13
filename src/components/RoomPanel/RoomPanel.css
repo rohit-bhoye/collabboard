@@ -4,4 +4,10 @@
     right: 1rem;
     display: flex;
     flex-direction: column;
+    z-index: 999;
+}
+.createRoom-btn{
+    cursor: pointer;
+    background-color: red;
+    border-radius: 5px;
 }

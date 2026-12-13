@@ -684,6 +684,7 @@ const Canvas = ({
     }
 
     if (activeTool === "text") {
+      e.preventDefault();
       let snappedX = snapToGrid(x);
       let snappedY = snapToGrid(y);
       let textEditorData = {
@@ -1138,7 +1139,7 @@ const Canvas = ({
   };
 
   return (
-    <div>
+    <div style={{ position: "relative", zIndex: 0 }}>
       {textEditor && (
         <textarea
           ref={textEditorRef}
