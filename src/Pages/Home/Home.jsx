@@ -28,6 +28,8 @@ const Home = () => {
     };
   };
 
+  //=================================ADD-TEXT====================================
+
   const addText = (canvas, ctx, x, y, value) => {
     const fontSize = 30;
     const size = getTextBoxSize(ctx, value, fontSize);
@@ -51,6 +53,30 @@ const Home = () => {
     setCurrentCanvas(newCanvasData[newCanvasData.length - 1]);
     return data.id;
   };
+
+   //=================================ADD-CIRCLE====================================
+
+  const addCircle = (x, y) => {
+    const data = {
+      id: crypto.randomUUID(),
+      type: "circle",
+      x: x,
+      y: y,
+      radius: 50,
+    };
+
+    const newCanvasData = [
+      ...canvasData.slice(0, currentIndex + 1),
+      [...canvasData[currentIndex], data],
+    ];
+    setCanvasData(newCanvasData);
+    setCurrentIndex(newCanvasData.length - 1);
+    setCurrentCanvas(newCanvasData[newCanvasData.length - 1]);
+
+    return data.id;
+  };
+
+   //=================================ADD-RECTANGLE====================================
 
   const addRectangle = (x, y) => {
     const data = {
@@ -77,6 +103,7 @@ const Home = () => {
       <RoomPanel />
       <ToolBar activeTool={activeTool} setActiveTool={setActiveTool} />
       <Canvas
+        addCircle={addCircle}
         addRectangle={addRectangle}
         addText={addText}
         canvasData={canvasData}

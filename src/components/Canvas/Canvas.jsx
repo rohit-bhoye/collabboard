@@ -15,6 +15,7 @@ import {
 import { drawGrid, snapToGrid } from "../../utils/canvas/gridHelper";
 
 const Canvas = ({
+  addCircle,
   addRectangle,
   addText,
   currentIndex,
@@ -86,7 +87,11 @@ const Canvas = ({
   }, []);
 
   useEffect(() => {
-    if (activeTool !== "rect" && activeTool !== "text") {
+    if (
+      activeTool !== "rect" &&
+      activeTool !== "text" &&
+      activeTool !== "circle"
+    ) {
       setPreviewShape(null);
 
       if (isRoom && !textEditor) {
@@ -473,6 +478,14 @@ const Canvas = ({
           height: 75,
         };
 
+      case "circle":
+        return {
+          type: "circle",
+          x,
+          y,
+          radius: 50,
+        };
+
       case "text":
         return {
           type: "text",
@@ -531,6 +544,20 @@ const Canvas = ({
           previewShape.height,
         );
         ctx.restore();
+      } else if (activeTool === "circle") {
+        canvas.style.cursor = "crosshair";
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        ctx.arc(
+          previewShape.x,
+          previewShape.y,
+          previewShape.radius,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fillStyle = "#dbeafe";
+        ctx.fill();
       } else if (activeTool === "text") {
         canvas.style.cursor = "crosshair";
         ctx.save();
@@ -670,6 +697,24 @@ const Canvas = ({
       let snappedY = snapToGrid(y);
       let newRect = addRectangle(snappedX, snappedY);
       selectedElementIdRef.current = newRect;
+      selectedElementRef.current = null;
+      activehandleRef.current = null;
+      isDraggingRef.current = false;
+      isResizingRef.current = false;
+      if (isRoom) {
+        clearLivePreview();
+      }
+      setPreviewShape(null);
+      setActiveTool("select");
+      canvas.style.cursor = "default";
+      return;
+    }
+
+    if (activeTool === "circle") {
+      let snappedX = snapToGrid(x);
+      let snappedY = snapToGrid(y);
+      let newCircle = addCircle(snappedX, snappedY);
+      selectedElementIdRef.current = newCircle;
       selectedElementRef.current = null;
       activehandleRef.current = null;
       isDraggingRef.current = false;

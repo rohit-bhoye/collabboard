@@ -341,6 +341,28 @@ const Room = ({}) => {
     return data.id;
   };
 
+  //=================================ADD-CIRCLE====================================
+
+  const addCircle = (x, y) => {
+    const data = {
+      id: crypto.randomUUID(),
+      type: "circle",
+      x: x,
+      y: y,
+      radius: 50,
+    };
+
+    const newCanvasData = [
+      ...canvasData.slice(0, currentIndex + 1),
+      [...canvasData[currentIndex], data],
+    ];
+    setCanvasData(newCanvasData);
+    setCurrentIndex(newCanvasData.length - 1);
+    setCurrentCanvas(newCanvasData[newCanvasData.length - 1]);
+
+    return data.id;
+  };
+
   const sendLivePreview = async (data) => {
     if (!roomId || !userId || !data) return;
 
@@ -372,6 +394,7 @@ const Room = ({}) => {
           <RoomPanel activeUsers={activeUsers} />
           <ToolBar activeTool={activeTool} setActiveTool={setActiveTool} />
           <Canvas
+            addCircle={addCircle}
             addRectangle={addRectangle}
             addText={addText}
             canvasData={canvasData}

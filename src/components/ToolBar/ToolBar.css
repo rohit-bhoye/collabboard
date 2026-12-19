@@ -5,7 +5,7 @@
     z-index: 10;
 }
 
-.rectangle{
+.rectangle, .circle{
     cursor: pointer;
     padding: .5rem;
     font-size: 1rem;

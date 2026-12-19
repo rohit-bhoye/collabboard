@@ -8,10 +8,18 @@ const ToolBar = ({ activeTool, setActiveTool }) => {
   const handleAddText = () => {
     setActiveTool("text");
   };
+
+  const handleCircle = () => {
+    setActiveTool("circle");
+  };
+  
   return (
     <div className="toolbar-container">
       <button className="rectangle" onClick={handleRectangle}>
-        rectangle
+        Rectangle
+      </button>
+      <button className="circle" onClick={handleCircle}>
+        Circle
       </button>
       <button className="addText" onClick={handleAddText}>
         𝐓

@@ -33,6 +33,15 @@ const drawShape = (ctx, element) => {
         ctx.strokeStyle = "black";
         ctx.strokeRect(element.x, element.y, element.width, element.height);
 
+    } else if (element.type === "circle") {
+        ctx.beginPath();
+        ctx.arc(element.x,element.y,element.radius,0,Math.PI * 2);
+        ctx.fillStyle = "white";
+        ctx.fill();
+        ctx.lineWidth=2;
+        ctx.strokeStyle="black";
+        ctx.stroke();
+
     } else if (element.type === "text") {
 
         ctx.font = `${element.fontSize}px sans-serif`;
@@ -47,6 +56,7 @@ const drawShape = (ctx, element) => {
             ctx.fillText(line, element.x, element.y + index * lineHeight);
         });
     }
+
     ctx.restore();
 }
 
@@ -120,7 +130,7 @@ export const getElementSize = (ctx, element) => {
     }
 
     if (element.type === "text") {
-         const bounds = getElementBounds(ctx, element);
+        const bounds = getElementBounds(ctx, element);
         return {
             width: bounds.width,
             height: bounds.height,
@@ -186,7 +196,7 @@ export const getResizeHandle = (ctx, element, mouseX, mouseY, tol = 10) => {
 
 // ================= Resize helpers =================
 
-export const getResizeSnapshot = (ctx,width, height, element) => {
+export const getResizeSnapshot = (ctx, width, height, element) => {
     const bounds = getElementBounds(ctx, element);
     return {
         ...element,
