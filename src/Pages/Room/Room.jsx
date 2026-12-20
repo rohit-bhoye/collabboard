@@ -347,9 +347,10 @@ const Room = ({}) => {
     const data = {
       id: crypto.randomUUID(),
       type: "circle",
-      x: x,
-      y: y,
-      radius: 50,
+       x: x + 50,
+      y: y + 50,
+      radiusX: 50,
+      radiusY: 50,
     };
 
     const newCanvasData = [

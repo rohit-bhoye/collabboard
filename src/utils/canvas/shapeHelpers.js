@@ -35,11 +35,19 @@ const drawShape = (ctx, element) => {
 
     } else if (element.type === "circle") {
         ctx.beginPath();
-        ctx.arc(element.x,element.y,element.radius,0,Math.PI * 2);
+        ctx.ellipse(
+            element.x,
+            element.y,
+            element.radiusX,
+            element.radiusY,
+            0,
+            0,
+            Math.PI * 2
+        );
         ctx.fillStyle = "white";
         ctx.fill();
-        ctx.lineWidth=2;
-        ctx.strokeStyle="black";
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "black";
         ctx.stroke();
 
     } else if (element.type === "text") {
@@ -100,6 +108,15 @@ const getElementBounds = (ctx, element) => {
             width: element.width,
             height: element.height,
         };
+    }
+
+    if (element.type === "circle") {
+        return {
+            x: element.x - element.radiusX,
+            y: element.y - element.radiusY,
+            width: element.radiusX * 2,
+            height: element.radiusY * 2,
+        }
     }
 
     if (element.type === "text") {

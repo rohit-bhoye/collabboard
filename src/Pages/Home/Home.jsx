@@ -54,15 +54,16 @@ const Home = () => {
     return data.id;
   };
 
-   //=================================ADD-CIRCLE====================================
+  //=================================ADD-CIRCLE====================================
 
   const addCircle = (x, y) => {
     const data = {
       id: crypto.randomUUID(),
       type: "circle",
-      x: x,
-      y: y,
-      radius: 50,
+      x: x + 50,
+      y: y + 50,
+      radiusX: 50,
+      radiusY: 50,
     };
 
     const newCanvasData = [
@@ -76,7 +77,7 @@ const Home = () => {
     return data.id;
   };
 
-   //=================================ADD-RECTANGLE====================================
+  //=================================ADD-RECTANGLE====================================
 
   const addRectangle = (x, y) => {
     const data = {

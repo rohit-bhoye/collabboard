@@ -481,9 +481,10 @@ const Canvas = ({
       case "circle":
         return {
           type: "circle",
-          x,
-          y,
-          radius: 50,
+          x: x + 50,
+          y: y + 50,
+          radiusX: 50,
+          radiusY: 50,
         };
 
       case "text":
@@ -545,14 +546,17 @@ const Canvas = ({
         );
         ctx.restore();
       } else if (activeTool === "circle") {
+        console.log(previewShape, "hello");
         canvas.style.cursor = "crosshair";
         ctx.save();
         ctx.globalAlpha = 0.55;
         ctx.beginPath();
-        ctx.arc(
+        ctx.ellipse(
           previewShape.x,
           previewShape.y,
-          previewShape.radius,
+          previewShape.radiusX,
+          previewShape.radiusY,
+          0,
           0,
           Math.PI * 2,
         );
@@ -785,6 +789,7 @@ const Canvas = ({
           height,
           element,
         );
+
         offsetXRef.current = x;
         offsetYRef.current = y;
         selectedElement = true;
