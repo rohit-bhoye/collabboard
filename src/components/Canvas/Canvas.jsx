@@ -311,6 +311,39 @@ const Canvas = ({
     }
   };
 
+  const resizeCircle = (
+    element,
+    oldRight,
+    oldBottom,
+    oldLeft,
+    oldTop,
+    x,
+    y,
+  ) => {
+    if (activehandleRef.current === "isTopLeft") {
+      let width = oldRight - x;
+      let height = oldBottom - y;
+
+      let updatedRadiusX = width / 2;
+      let updatedRadiusY = height / 2;
+      let centerX = x + updatedRadiusX;
+      let centerY = y + updatedRadiusY;
+
+      return {
+        ...element,
+        x: centerX,
+        y: centerY,
+        radiusX: updatedRadiusX,
+        radiusY: updatedRadiusY,
+      };
+    } else if (activehandleRef.current === "isBottomRight") {
+    } else if (activehandleRef.current === "isTopRight") {
+    } else if (activehandleRef.current === "isBottomLeft") {
+    } else {
+      return element;
+    }
+  };
+
   //******************************Resize Text******************************\\
 
   const measureTextBox = (ctx, text, fontSize) => {
@@ -878,6 +911,26 @@ const Canvas = ({
             height: updatedElement.height,
           };
           sendLive(updated);
+        } else if (selectedElementRef.current.type === "circle") {
+          updatedElement = resizeCircle(
+            selectedElementRef.current,
+            oldRight,
+            oldBottom,
+            oldLeft,
+            oldTop,
+            snappedX,
+            snappedY,
+          );
+
+          const updated = {
+            shapeId: updatedElement.id,
+            type: "RESIZE",
+            x: updatedElement.x,
+            y: updatedElement.y,
+            radiusX: updatedElement.radiusX,
+            radiusY: updatedElement.radiusY,
+          };
+          sendLive(updated);
         } else if (selectedElementRef.current.type === "text") {
           updatedElement = resizeText(
             ctx,
@@ -928,6 +981,16 @@ const Canvas = ({
               } else if (element.type === "text") {
                 return resizeText(
                   ctx,
+                  element,
+                  oldRight,
+                  oldBottom,
+                  oldLeft,
+                  oldTop,
+                  snappedX,
+                  snappedY,
+                );
+              } else if (element.type === "circle") {
+                return resizeCircle(
                   element,
                   oldRight,
                   oldBottom,

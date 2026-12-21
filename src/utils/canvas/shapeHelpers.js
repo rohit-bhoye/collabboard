@@ -154,6 +154,14 @@ export const getElementSize = (ctx, element) => {
         };
     }
 
+    if (element.type === "circle") {
+        const bounds = getElementBounds(ctx, element);
+        return {
+            width: bounds.width,
+            height: bounds.height,
+        }
+    }
+
     return {
         width: 0,
         height: 0,

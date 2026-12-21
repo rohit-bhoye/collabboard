@@ -231,6 +231,14 @@ const Room = ({}) => {
                     width: live.width,
                     height: live.height,
                   };
+                } else if (element.type === "circle") {
+                  updatedElement = {
+                    ...element,
+                    x: live.x,
+                    y: live.y,
+                    radiusX: live.radiusX,
+                    radiusY: live.radiusY,
+                  };
                 } else if (element.type === "text") {
                   updatedElement = {
                     ...element,
@@ -347,7 +355,7 @@ const Room = ({}) => {
     const data = {
       id: crypto.randomUUID(),
       type: "circle",
-       x: x + 50,
+      x: x + 50,
       y: y + 50,
       radiusX: 50,
       radiusY: 50,
