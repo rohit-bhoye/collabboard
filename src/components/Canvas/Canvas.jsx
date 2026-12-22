@@ -337,6 +337,25 @@ const Canvas = ({
         radiusY: updatedRadiusY,
       };
     } else if (activehandleRef.current === "isBottomRight") {
+      let height = y - oldTop;
+      let width = x - oldLeft;
+      let updatedRadiusX = width / 2;
+      let updatedRadiusY = height / 2;
+      let centerX =
+        selectedElementRef.current.x -
+        selectedElementRef.current.radiusX +
+        updatedRadiusX;
+      let centerY =
+        selectedElementRef.current.y -
+        selectedElementRef.current.radiusY +
+        updatedRadiusY;
+      return {
+        ...element,
+        x: centerX,
+        y: centerY,
+        radiusX: updatedRadiusX,
+        radiusY: updatedRadiusY,
+      };
     } else if (activehandleRef.current === "isTopRight") {
     } else if (activehandleRef.current === "isBottomLeft") {
     } else {
