@@ -329,6 +329,38 @@ const Canvas = ({
       let centerX = x + updatedRadiusX;
       let centerY = y + updatedRadiusY;
 
+      if (width >= 0 && width < 15) {
+        width = 15;
+        updatedRadiusX = width / 2;
+        centerX = oldRight - width + updatedRadiusX;
+      }
+
+      if (width < 0 && width > -15) {
+        width = -15;
+      }
+
+      if (width < 0) {
+        width = Math.abs(width);
+        updatedRadiusX = width / 2;
+        centerX = oldRight + updatedRadiusX;
+      }
+
+      if (height >= 0 && height < 15) {
+        height = 15;
+        updatedRadiusY = height / 2;
+        centerY = oldBottom - height + updatedRadiusY;
+      }
+
+      if (height < 0 && height > -15) {
+        height = -15;
+      }
+
+      if (height < 0) {
+        height = Math.abs(height);
+        updatedRadiusY = height / 2;
+        centerY = oldBottom + updatedRadiusY;
+      }
+
       return {
         ...element,
         x: centerX,
@@ -349,6 +381,36 @@ const Canvas = ({
         selectedElementRef.current.y -
         selectedElementRef.current.radiusY +
         updatedRadiusY;
+
+      if (width >= 0 && width < 15) {
+        width = 15;
+        updatedRadiusX = width / 2;
+        centerX = oldLeft + updatedRadiusX;
+      }
+      if (width < 0 && width > -15) {
+        width = -15;
+      }
+
+      if (width < 0) {
+        width = Math.abs(width);
+        updatedRadiusX = width / 2;
+        centerX = oldLeft - width + updatedRadiusX;
+      }
+
+      if (height >= 0 && height < 15) {
+        height = 15;
+        updatedRadiusY = height / 2;
+        centerY = oldTop + updatedRadiusY;
+      }
+      if (height < 0 && height > -15) {
+        height = -15;
+      }
+
+      if (height < 0) {
+        height = Math.abs(height);
+        updatedRadiusY = height / 2;
+        centerY = oldTop - height + updatedRadiusY;
+      }
       return {
         ...element,
         x: centerX,
@@ -367,6 +429,40 @@ const Canvas = ({
         updatedRadiusX;
       let centerY = y + updatedRadiusY;
 
+      if (width >= 0 && width < 15) {
+        width = 15;
+        updatedRadiusX = width / 2;
+        centerX = oldLeft + updatedRadiusX;
+      }
+
+      if (width < 0 && width > -15) {
+        width = -15;
+      }
+      if (width < 0) {
+        width = Math.abs(width);
+        updatedRadiusX = width / 2;
+        centerX = oldLeft - width + updatedRadiusX;
+      }
+
+      // Height: normal top side
+      if (height >= 0 && height < 15) {
+        height = 15;
+        updatedRadiusY = height / 2;
+        centerY = oldBottom - height + updatedRadiusY;
+      }
+
+      // Height: crossed bottom side but too small
+      if (height < 0 && height > -15) {
+        height = -15;
+      }
+
+      // Height: flipped to bottom side
+      if (height < 0) {
+        height = Math.abs(height);
+        updatedRadiusY = height / 2;
+        centerY = oldBottom + updatedRadiusY;
+      }
+
       return {
         ...element,
         x: centerX,
@@ -384,6 +480,43 @@ const Canvas = ({
         selectedElementRef.current.y -
         selectedElementRef.current.radiusY +
         updatedRadiusY;
+
+      if (width >= 0 && width < 15) {
+        width = 15;
+        updatedRadiusX = width / 2;
+        centerX = oldRight - width + updatedRadiusX;
+      }
+
+      // Width: crossed right side but too small
+      if (width < 0 && width > -15) {
+        width = -15;
+      }
+
+      // Width: flipped to right side
+      if (width < 0) {
+        width = Math.abs(width);
+        updatedRadiusX = width / 2;
+        centerX = oldRight + updatedRadiusX;
+      }
+
+      // Height: normal bottom side
+      if (height >= 0 && height < 15) {
+        height = 15;
+        updatedRadiusY = height / 2;
+        centerY = oldTop + updatedRadiusY;
+      }
+
+      // Height: crossed top side but too small
+      if (height < 0 && height > -15) {
+        height = -15;
+      }
+
+      // Height: flipped to top side
+      if (height < 0) {
+        height = Math.abs(height);
+        updatedRadiusY = height / 2;
+        centerY = oldTop - height + updatedRadiusY;
+      }
       return {
         ...element,
         x: centerX,
@@ -481,6 +614,23 @@ const Canvas = ({
       ctx.fillStyle = "#dbeafe";
       ctx.fillRect(data.x, data.y, data.width, data.height);
       ctx.restore();
+    } else if (data.type === "circle") {
+      console.log(data);
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.ellipse(
+        data.x,
+        data.y,
+        data.radiusX,
+        data.radiusY,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fillStyle = "#dbeafe";
+      ctx.fill();
+      ctx.restore();
     } else if (data.type === "text") {
       if (data.mode === "create") {
         ctx.save();
@@ -566,10 +716,10 @@ const Canvas = ({
       case "circle":
         return {
           type: "circle",
-          x: x + 50,
-          y: y + 50,
-          radiusX: 50,
-          radiusY: 50,
+          x: x + 45,
+          y: y + 45,
+          radiusX: 45,
+          radiusY: 45,
         };
 
       case "text":
@@ -631,7 +781,6 @@ const Canvas = ({
         );
         ctx.restore();
       } else if (activeTool === "circle") {
-        console.log(previewShape, "hello");
         canvas.style.cursor = "crosshair";
         ctx.save();
         ctx.globalAlpha = 0.55;
@@ -647,6 +796,7 @@ const Canvas = ({
         );
         ctx.fillStyle = "#dbeafe";
         ctx.fill();
+        ctx.restore();
       } else if (activeTool === "text") {
         canvas.style.cursor = "crosshair";
         ctx.save();

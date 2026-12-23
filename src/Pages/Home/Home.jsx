@@ -60,10 +60,10 @@ const Home = () => {
     const data = {
       id: crypto.randomUUID(),
       type: "circle",
-      x: x + 50,
-      y: y + 50,
-      radiusX: 50,
-      radiusY: 50,
+      x: x + 45,
+      y: y + 45,
+      radiusX: 45,
+      radiusY: 45,
     };
 
     const newCanvasData = [
