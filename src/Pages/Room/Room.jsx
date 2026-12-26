@@ -15,7 +15,7 @@ import {
 } from "firebase/database";
 import { onValue } from "firebase/database";
 import toast from "react-hot-toast";
-const Room = ({}) => {
+const Room = ({ }) => {
   const [canvasData, setCanvasData] = useState([
     [
       {
@@ -231,6 +231,15 @@ const Room = ({}) => {
                     width: live.width,
                     height: live.height,
                   };
+                } else if (element.type === "triangle") {
+                  updatedElement = {
+                    ...element,
+                    points: [
+                      { x: live.points[0].x, y: live.points[0].y },
+                      { x: live.points[1].x, y: live.points[1].y },
+                      { x: live.points[2].x, y: live.points[2].y }
+                    ]
+                  };
                 } else if (element.type === "circle") {
                   updatedElement = {
                     ...element,
@@ -349,6 +358,31 @@ const Room = ({}) => {
     return data.id;
   };
 
+
+  //=================================ADD-TRIANGLE====================================
+
+  const addTriangle = (x, y) => {
+    const data = {
+      id: crypto.randomUUID(),
+      type: "triangle",
+      points: [
+        { x: x + 45, y },
+        { x: x, y: y + 75 },
+        { x: x + 90, y: y + 75 }
+      ]
+    };
+
+    const newCanvasData = [
+      ...canvasData.slice(0, currentIndex + 1),
+      [...canvasData[currentIndex], data],
+    ];
+    setCanvasData(newCanvasData);
+    setCurrentIndex(newCanvasData.length - 1);
+    setCurrentCanvas(newCanvasData[newCanvasData.length - 1]);
+
+    return data.id;
+  };
+
   //=================================ADD-CIRCLE====================================
 
   const addCircle = (x, y) => {
@@ -403,6 +437,7 @@ const Room = ({}) => {
           <RoomPanel activeUsers={activeUsers} />
           <ToolBar activeTool={activeTool} setActiveTool={setActiveTool} />
           <Canvas
+            addTriangle={addTriangle}
             addCircle={addCircle}
             addRectangle={addRectangle}
             addText={addText}

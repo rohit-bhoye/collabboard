@@ -76,6 +76,29 @@ const Home = () => {
 
     return data.id;
   };
+  //=================================ADD-TRIANGLE====================================
+
+  const addTriangle = (x, y) => {
+    const data = {
+      id: crypto.randomUUID(),
+      type: "triangle",
+      points: [
+        { x: x + 45, y },
+        { x: x, y: y + 75 },
+        { x: x + 90, y: y + 75 }
+      ]
+    };
+
+    const newCanvasData = [
+      ...canvasData.slice(0, currentIndex + 1),
+      [...canvasData[currentIndex], data],
+    ];
+    setCanvasData(newCanvasData);
+    setCurrentIndex(newCanvasData.length - 1);
+    setCurrentCanvas(newCanvasData[newCanvasData.length - 1]);
+
+    return data.id;
+  };
 
   //=================================ADD-RECTANGLE====================================
 
@@ -104,6 +127,7 @@ const Home = () => {
       <RoomPanel />
       <ToolBar activeTool={activeTool} setActiveTool={setActiveTool} />
       <Canvas
+        addTriangle={addTriangle}
         addCircle={addCircle}
         addRectangle={addRectangle}
         addText={addText}

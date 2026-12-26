@@ -15,6 +15,7 @@ import {
 import { drawGrid, snapToGrid } from "../../utils/canvas/gridHelper";
 
 const Canvas = ({
+  addTriangle,
   addCircle,
   addRectangle,
   addText,
@@ -90,7 +91,8 @@ const Canvas = ({
     if (
       activeTool !== "rect" &&
       activeTool !== "text" &&
-      activeTool !== "circle"
+      activeTool !== "circle" &&
+      activeTool !== "triangle"
     ) {
       setPreviewShape(null);
 
@@ -614,6 +616,18 @@ const Canvas = ({
       ctx.fillStyle = "#dbeafe";
       ctx.fillRect(data.x, data.y, data.width, data.height);
       ctx.restore();
+    } else if (data.type === "triangle") {
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.moveTo(data.points[0].x, data.points[0].y);
+      ctx.lineTo(data.points[1].x, data.points[1].y);
+      ctx.lineTo(data.points[2].x, data.points[2].y);
+
+      ctx.closePath();
+      ctx.fillStyle = "#dbeafe";
+      ctx.fill();
+      ctx.restore();
     } else if (data.type === "circle") {
       console.log(data);
       ctx.save();
@@ -722,6 +736,17 @@ const Canvas = ({
           radiusY: 45,
         };
 
+      case "triangle":
+        return {
+          type: "triangle",
+          points: [
+            { x: x + 45, y },
+            { x: x, y: y + 75 },
+            { x: x + 90, y: y + 75 }
+          ]
+        };
+
+
       case "text":
         return {
           type: "text",
@@ -779,6 +804,19 @@ const Canvas = ({
           previewShape.width,
           previewShape.height,
         );
+        ctx.restore();
+      } else if (activeTool === "triangle") {
+        canvas.style.cursor = "crosshair";
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        ctx.moveTo(previewShape.points[0].x, previewShape.points[0].y);
+        ctx.lineTo(previewShape.points[1].x, previewShape.points[1].y);
+        ctx.lineTo(previewShape.points[2].x, previewShape.points[2].y);
+
+        ctx.closePath();
+        ctx.fillStyle = "#dbeafe";
+        ctx.fill();
         ctx.restore();
       } else if (activeTool === "circle") {
         canvas.style.cursor = "crosshair";
@@ -936,6 +974,24 @@ const Canvas = ({
       let snappedY = snapToGrid(y);
       let newRect = addRectangle(snappedX, snappedY);
       selectedElementIdRef.current = newRect;
+      selectedElementRef.current = null;
+      activehandleRef.current = null;
+      isDraggingRef.current = false;
+      isResizingRef.current = false;
+      if (isRoom) {
+        clearLivePreview();
+      }
+      setPreviewShape(null);
+      setActiveTool("select");
+      canvas.style.cursor = "default";
+      return;
+    }
+
+    if (activeTool === "triangle") {
+      let snappedX = snapToGrid(x);
+      let snappedY = snapToGrid(y);
+      let newTriangle = addTriangle(snappedX, snappedY);
+      selectedElementIdRef.current = newTriangle;
       selectedElementRef.current = null;
       activehandleRef.current = null;
       isDraggingRef.current = false;

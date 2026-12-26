@@ -33,6 +33,19 @@ const drawShape = (ctx, element) => {
         ctx.strokeStyle = "black";
         ctx.strokeRect(element.x, element.y, element.width, element.height);
 
+    } else if (element.type === "triangle") {
+        ctx.beginPath();
+        ctx.moveTo(element.points[0].x, element.points[0].y);
+        ctx.lineTo(element.points[1].x, element.points[1].y);
+        ctx.lineTo(element.points[2].x, element.points[2].y);
+
+        ctx.closePath();
+        ctx.fillStyle = "white";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "black";
+        ctx.stroke();
+
     } else if (element.type === "circle") {
         ctx.beginPath();
         ctx.ellipse(

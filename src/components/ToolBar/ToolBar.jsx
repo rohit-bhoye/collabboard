@@ -1,27 +1,23 @@
 import React from "react";
 import "./ToolBar.css";
 const ToolBar = ({ activeTool, setActiveTool }) => {
-  const handleRectangle = () => {
-    setActiveTool("rect");
-  };
 
-  const handleAddText = () => {
-    setActiveTool("text");
-  };
+  const handleTool = (tool) => {
+    setActiveTool(tool);
+  }
 
-  const handleCircle = () => {
-    setActiveTool("circle");
-  };
-  
   return (
     <div className="toolbar-container">
-      <button className="rectangle" onClick={handleRectangle}>
+      <button className="rectangle" onClick={() => { handleTool("rect") }}>
         Rectangle
       </button>
-      <button className="circle" onClick={handleCircle}>
+      <button className="circle" onClick={() => { handleTool("circle") }}>
         Circle
       </button>
-      <button className="addText" onClick={handleAddText}>
+      <button className="triangle" onClick={() => { handleTool("triangle") }}>
+        Triangle
+      </button>
+      <button className="addText" onClick={() => { handleTool("text") }}>
         𝐓
       </button>
     </div>
