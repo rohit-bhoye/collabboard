@@ -113,13 +113,26 @@ const drawSelectionBorder = (ctx, x, y, width, height) => {
 
 // ================= Bounds / size helpers =================
 
-const getElementBounds = (ctx, element) => {
+export const getElementBounds = (ctx, element) => {
     if (element.type === "rect") {
         return {
             x: element.x,
             y: element.y,
             width: element.width,
             height: element.height,
+        };
+    }
+
+    if (element.type === "triangle") {
+        const minX = Math.min(...element.points.map((point) => point.x));
+        const minY = Math.min(...element.points.map((point) => point.y));
+        const maxX = Math.max(...element.points.map((point) => point.x));
+        const maxY = Math.max(...element.points.map((point) => point.y));
+        return {
+            x: minX,
+            y: minY,
+            width: maxX - minX,
+            height: maxY - minY,
         };
     }
 
@@ -167,6 +180,14 @@ export const getElementSize = (ctx, element) => {
         };
     }
 
+    if (element.type === "triangle") {
+        const bounds = getElementBounds(ctx, element);
+        return {
+            width: bounds.width,
+            height: bounds.height,
+        }
+    }
+
     if (element.type === "circle") {
         const bounds = getElementBounds(ctx, element);
         return {
@@ -184,15 +205,44 @@ export const getElementSize = (ctx, element) => {
 // ================= Hit detection helpers =================
 
 export const isPointInsideElement = (ctx, element, mouseX, mouseY) => {
+
+    const crossProduct = (A, B, P) => {
+
+        return (
+            (B.x - A.x) * (P.y - A.y) - (B.y - A.y) * (P.x - A.x)
+        )
+    }
     const bounds = getElementBounds(ctx, element);
     if (!bounds) return false;
 
-    return (
-        mouseX >= bounds.x &&
-        mouseX <= bounds.x + bounds.width &&
-        mouseY >= bounds.y &&
-        mouseY <= bounds.y + bounds.height
-    )
+    if (element.type === "triangle") {
+        const [A, B, C] = element.points;
+        const d1 = crossProduct(A, B, { x: mouseX, y: mouseY });
+        const d2 = crossProduct(B, C, { x: mouseX, y: mouseY });
+        const d3 = crossProduct(C, A, { x: mouseX, y: mouseY });
+
+        return (
+            (d1 >= 0 && d2 >= 0 && d3 >= 0) ||
+            (d1 <= 0 && d2 <= 0 && d3 <= 0)
+        )
+    } else if (element.type === "circle") {
+        const dx = mouseX - element.x;
+        const dy = mouseY - element.y;
+
+        return (
+            (dx * dx) / (element.radiusX * element.radiusX) +
+            (dy * dy) / (element.radiusY * element.radiusY) <= 1
+        );
+    } else {
+        return (
+            mouseX >= bounds.x &&
+            mouseX <= bounds.x + bounds.width &&
+            mouseY >= bounds.y &&
+            mouseY <= bounds.y + bounds.height
+        )
+    }
+
+
 
 }
 

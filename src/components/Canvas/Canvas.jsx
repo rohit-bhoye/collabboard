@@ -11,6 +11,7 @@ import {
   getResizeHandle,
   getResizeSnapshot,
   isPointInsideElement,
+  getElementBounds,
 } from "../../utils/canvas/shapeHelpers";
 import { drawGrid, snapToGrid } from "../../utils/canvas/gridHelper";
 
@@ -1061,7 +1062,11 @@ const Canvas = ({
     const tol = 10;
     for (let i = currentCanvas.length - 1; i >= 0; i--) {
       let element = currentCanvas[i];
-      const handle = getResizeHandle(ctx, element, x, y, tol);
+      const isSelected = selectedElementIdRef.current === element.id;
+      const handle = isSelected
+        ? getResizeHandle(ctx, element, x, y, tol)
+        : null;
+
       const inside = isPointInsideElement(ctx, element, x, y);
 
       //resize and drag selection logic
@@ -1091,8 +1096,16 @@ const Canvas = ({
         isDraggingRef.current = true;
         hasMovedRef.current = false;
         selectedElement = true;
-        offsetXRef.current = x - element.x;
-        offsetYRef.current = y - element.y;
+        if (element.type === "triangle") {
+          const bounds = getElementBounds(ctx, element);
+
+          offsetXRef.current = x - bounds.x;
+          offsetYRef.current = y - bounds.y;
+        } else {
+          offsetXRef.current = x - element.x;
+          offsetYRef.current = y - element.y;
+        }
+
         break;
       }
     }
@@ -1300,11 +1313,24 @@ const Canvas = ({
               const rawY = y - offsetYRef.current;
               const snappedX = snapToGrid(rawX);
               const snappedY = snapToGrid(rawY);
-              return {
-                ...element,
-                x: snappedX,
-                y: snappedY,
-              };
+              if (element.type === 'triangle') {
+                const bounds = getElementBounds(ctx, element);
+                const deltaX = snappedX - bounds.x;
+                const deltaY = snappedY - bounds.y;
+
+                return {
+                  ...element,
+                  points: element.points.map((point) => ({ x: point.x + deltaX, y: point.y + deltaY }))
+                }
+              } else {
+
+                return {
+                  ...element,
+                  x: snappedX,
+                  y: snappedY,
+                };
+              }
+
             } else {
               return element;
             }

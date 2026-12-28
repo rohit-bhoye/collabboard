@@ -15,6 +15,7 @@ import {
 } from "firebase/database";
 import { onValue } from "firebase/database";
 import toast from "react-hot-toast";
+import { getElementBounds } from "../../utils/canvas/shapeHelpers"
 const Room = ({ }) => {
   const [canvasData, setCanvasData] = useState([
     [
@@ -217,11 +218,24 @@ const Room = ({ }) => {
           Object.entries(liveData).forEach(([id, live]) => {
             if (element.id === live.shapeId) {
               if (live.type === "MOVE") {
-                updatedElement = {
-                  ...element,
-                  x: live.x,
-                  y: live.y,
-                };
+
+                if (element.type === "triangle") {
+                  const bounds = getElementBounds(null, element);
+
+                  const deltaX = live.x - bounds.x;
+                  const deltaY = live.y - bounds.y;
+                  updatedElement = {
+                    ...element,
+                    points: element.points.map((point) => ({ x: point.x + deltaX, y: point.y + deltaY }))
+                  }
+                } else {
+                  updatedElement = {
+                    ...element,
+                    x: live.x,
+                    y: live.y,
+                  };
+                }
+
               } else if (live.type === "RESIZE") {
                 if (element.type === "rect") {
                   updatedElement = {
