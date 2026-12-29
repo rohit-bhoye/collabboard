@@ -532,6 +532,120 @@ const Canvas = ({
     }
   };
 
+  //******************************Resize Triangle******************************\\
+
+  const resizeTriangle = (element,
+    oldRight,
+    oldBottom,
+    oldLeft,
+    oldTop,
+    x,
+    y,) => {
+
+    if (activehandleRef.current === "isTopLeft") {
+      let leftX = x;
+      let topX = (leftX + oldRight) / 2;
+      let topY = y;
+
+      return {
+        ...element,
+        points: element.points.map((point, i) => {
+          if (i === 0) {
+            return {
+              y: topY,
+              x: topX
+            }
+          } else if (i === 1) {
+            return {
+              ...point,
+              x: leftX
+            }
+          } else {
+            return point
+          }
+        })
+      };
+    } else if (activehandleRef.current === "isBottomRight") {
+
+      let rightX = x;
+      let topX = (oldLeft + rightX) / 2;
+      let bottomY = y;
+      return {
+        ...element,
+        points: element.points.map((point, i) => {
+          if (i === 0) {
+            return {
+              ...point,
+              x: topX
+            }
+          } else if (i === 2) {
+            return {
+              y: bottomY,
+              x: rightX
+            }
+          } else {
+            return {
+              ...point,
+              y: bottomY
+            }
+          }
+        })
+      };
+    } else if (activehandleRef.current === "isTopRight") {
+
+      let rightX = x;
+      let topX = (oldLeft + rightX) / 2;
+      let topY = y;
+
+      return {
+        ...element,
+        points: element.points.map((point, i) => {
+          if (i === 0) {
+            return {
+              y: topY,
+              x: topX
+            }
+          } else if (i === 1) {
+            return point;
+          } else {
+            return {
+              ...point,
+              x: rightX,
+            }
+          }
+        })
+      }
+    } else if (activehandleRef.current === "isBottomLeft") {
+      let leftX = x;
+      let topX = (leftX + oldRight) / 2;
+      let bottomY = y;
+
+      return {
+        ...element,
+        points: element.points.map((point, i) => {
+          if (i === 0) {
+            return {
+              ...point,
+              x: topX
+            }
+          } else if (i === 1) {
+            return {
+              x: leftX,
+              y: bottomY
+            }
+          } else {
+            return {
+              ...point,
+              y: bottomY
+            }
+          }
+        })
+      }
+    } else {
+      return element;
+    }
+  }
+
   //******************************Resize Text******************************\\
 
   const measureTextBox = (ctx, text, fontSize) => {
@@ -1202,6 +1316,23 @@ const Canvas = ({
             radiusY: updatedElement.radiusY,
           };
           sendLive(updated);
+        } else if (selectedElementRef.current.type === "triangle") {
+          updatedElement = resizeTriangle(
+            selectedElementRef.current,
+            oldRight,
+            oldBottom,
+            oldLeft,
+            oldTop,
+            snappedX,
+            snappedY,
+          );
+
+          const updated = {
+            shapeId: updatedElement.id,
+            type: "RESIZE",
+            points: updatedElement.points,
+          };
+          sendLive(updated);
         } else if (selectedElementRef.current.type === "text") {
           updatedElement = resizeText(
             ctx,
@@ -1262,6 +1393,17 @@ const Canvas = ({
                 );
               } else if (element.type === "circle") {
                 return resizeCircle(
+                  element,
+                  oldRight,
+                  oldBottom,
+                  oldLeft,
+                  oldTop,
+                  snappedX,
+                  snappedY,
+                );
+              }
+              else if (element.type === "triangle") {
+                return resizeTriangle(
                   element,
                   oldRight,
                   oldBottom,
