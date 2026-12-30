@@ -546,22 +546,58 @@ const Canvas = ({
       let leftX = x;
       let topX = (leftX + oldRight) / 2;
       let topY = y;
+      let rightX = oldRight;
+      let bottomY = oldBottom;  // leftY and right Y
 
+      let width = oldRight - leftX; // hit box width
+      if (width >= 0 && width < 15) {
+        leftX = oldRight - 15;
+        topX = (leftX + rightX) / 2;
+      }
+
+      if (width < 0 && width > -15) {
+        width = -15;
+      }
+
+      if (width < 0) {
+        leftX = oldRight;
+        rightX = x;
+        topX = (leftX + rightX) / 2;
+      }
+
+      let height = oldBottom - y;   // hit box height also triangle height
+      if (height >= 0 && height < 15) {
+        topY = oldBottom - 15;
+      }
+
+      if (height < 0 && height > -15) {
+        height = -15;
+      }
+
+      if (height < 0) {
+        topY = oldBottom;
+        bottomY = y;
+      }
       return {
         ...element,
-        points: element.points.map((point, i) => {
+        points: element.points.map((_, i) => {
           if (i === 0) {
             return {
-              y: topY,
-              x: topX
+              x: topX,
+              y: topY
+
             }
           } else if (i === 1) {
             return {
-              ...point,
-              x: leftX
+              x: leftX,
+              y: bottomY
             }
           } else {
-            return point
+            return {
+
+              x: rightX,
+              y: bottomY
+            }
           }
         })
       };
@@ -570,22 +606,55 @@ const Canvas = ({
       let rightX = x;
       let topX = (oldLeft + rightX) / 2;
       let bottomY = y;
+      let topY = oldTop;
+
+      let leftX = oldLeft;
+      let width = rightX - leftX; // hit box width
+      if (width >= 0 && width < 15) {
+        rightX = leftX + 15;
+        topX = (leftX + rightX) / 2;
+      }
+
+      if (width < 0 && width > -15) {
+        width = -15;
+      }
+
+      if (width < 0) {
+        rightX = oldLeft;
+        leftX = x;
+        topX = (leftX + rightX) / 2;
+      }
+
+      let height = y - oldTop;   // hit box height also triangle height
+      if (height >= 0 && height < 15) {
+        bottomY = oldTop + 15;
+      }
+
+      if (height < 0 && height > -15) {
+        height = -15;
+      }
+
+      if (height < 0) {
+        topY = y;
+        bottomY = oldTop;
+      }
       return {
         ...element,
-        points: element.points.map((point, i) => {
+        points: element.points.map((_, i) => {
           if (i === 0) {
             return {
-              ...point,
-              x: topX
+              x: topX,
+              y: topY
             }
-          } else if (i === 2) {
+          } else if (i === 1) {
             return {
+              x: leftX,
               y: bottomY,
-              x: rightX
+
             }
           } else {
             return {
-              ...point,
+              x: rightX,
               y: bottomY
             }
           }
@@ -596,36 +665,45 @@ const Canvas = ({
       let rightX = x;
       let topX = (oldLeft + rightX) / 2;
       let topY = y;
+      let bottomY = oldBottom;
+
+      let leftX = oldLeft;
+      let width = rightX - leftX; // hit box width
+      if (width >= 0 && width < 15) {
+        rightX = leftX + 15;
+        topX = (leftX + rightX) / 2;
+      }
+
+      if (width < 0 && width > -15) {
+        width = -15;
+      }
+
+      if (width < 0) {
+        rightX = oldLeft;
+        leftX = x;
+        topX = (leftX + rightX) / 2;
+      }
+
+      let height = oldBottom - y;   // hit box height also triangle height
+      if (height >= 0 && height < 15) {
+        topY = bottomY - 15;
+      }
+
+      if (height < 0 && height > -15) {
+        height = -15;
+      }
+
+      if (height < 0) {
+        topY = bottomY;
+        bottomY = y;
+      }
 
       return {
         ...element,
-        points: element.points.map((point, i) => {
+        points: element.points.map((_, i) => {
           if (i === 0) {
             return {
               y: topY,
-              x: topX
-            }
-          } else if (i === 1) {
-            return point;
-          } else {
-            return {
-              ...point,
-              x: rightX,
-            }
-          }
-        })
-      }
-    } else if (activehandleRef.current === "isBottomLeft") {
-      let leftX = x;
-      let topX = (leftX + oldRight) / 2;
-      let bottomY = y;
-
-      return {
-        ...element,
-        points: element.points.map((point, i) => {
-          if (i === 0) {
-            return {
-              ...point,
               x: topX
             }
           } else if (i === 1) {
@@ -635,7 +713,65 @@ const Canvas = ({
             }
           } else {
             return {
-              ...point,
+              x: rightX,
+              y: bottomY
+            }
+          }
+        })
+      }
+    } else if (activehandleRef.current === "isBottomLeft") {
+      let leftX = x;
+      let topX = (leftX + oldRight) / 2;
+      let bottomY = y;
+      let topY = oldTop;
+
+      let rightX = oldRight;
+      let width = rightX - leftX; // hit box width
+      if (width >= 0 && width < 15) {
+        leftX = rightX - 15;
+        topX = (leftX + rightX) / 2;
+      }
+
+      if (width < 0 && width > -15) {
+        width = -15;
+      }
+
+      if (width < 0) {
+        leftX = rightX;
+        rightX = x;
+        topX = (leftX + rightX) / 2;
+      }
+
+      let height = y - oldTop;   // hit box height also triangle height
+      if (height >= 0 && height < 15) {
+        bottomY = oldTop + 15;
+      }
+
+      if (height < 0 && height > -15) {
+        height = -15;
+      }
+
+      if (height < 0) {
+        topY = y;
+        bottomY = oldTop;
+      }
+
+      return {
+        ...element,
+        points: element.points.map((_, i) => {
+          if (i === 0) {
+            return {
+              x: topX,
+              y: topY,
+            }
+          } else if (i === 1) {
+            return {
+              x: leftX,
+              y: bottomY
+            }
+          } else {
+            return {
+              x: rightX,
               y: bottomY
             }
           }
